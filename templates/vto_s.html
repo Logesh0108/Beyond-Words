@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice / Text to Sign</title>
+    <link rel="icon" type="image/x-icon" href="/static/logo2.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-dxoe7vYjlhLOO1HthDgEet3x1Jc4pHkr+Esivj3kDkNTIh2ZBUw0xj/ntjW2pV6LsZpVCpHn/H//GpJr+jDbwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f2f2f2;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+          #logo-container {
+            display: flex; /* Use flexbox */
+            align-items: center; /* Align items vertically */
+        }
+        #logo {
+            width: 50px; /* Adjust the width as needed */
+            margin-right: 10px; /* Add some spacing */
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        #text-input {
+            width: 80%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .record-btn {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .record-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .record-btn.recording {
+            background-color: #f00;
+        }
+
+        #submit-btn {
+            display: block;
+            width: 50%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left:;
+        }
+
+        #submit-btn:hover {
+            background-color: #45a049;
+        }
+
+        #gif-container {
+            margin-top: 20px;
+            text-align: center;
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .gif-frame {
+            margin-bottom: 10px;
+        }
+
+        .recording-indicator {
+            display: none;
+            position: absolute;
+            top: 50%;
+            right: 50px;
+            transform: translateY(-50%);
+            color: #f00;
+            font-size: 16px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+<div id="logo-container">
+    <a href="/" class="link"> <img src="/static/logo1.jpg" alt="Logo" id="logo"></a>
+        <h1>&nbsp;&nbsp;&nbsp;Voice/Text to Sign</h1>
+    </div>
+    <form method="POST">
+        <div class="input-container">&nbsp;
+            <button type="button" class="record-btn" id="record-btn">&#x25B6;</button>
+            &nbsp;
+            <input type="text" id="text-input" name="text-input" placeholder="Enter text here">
+            <div class="recording-indicator" id="recording-indicator">Recording...</div>
+        </div>
+        <center>
+            <input  type="submit" id="submit-btn" value="Generate Sign">
+        </center>
+    </form>
+    </div>
+    <div id="gif-container">
+        {% if gif_frames %}
+            {% for frame in gif_frames %}
+                <img class="gif-frame" src="data:image/gif;base64,{{ frame }}" alt="Frame">
+            {% endfor %}
+        {% else %}
+            <p>No Sign Generated !!</p>
+        {% endif %}
+    </div>
+</div>
+<script>
+    let isRecording = false;
+    let recordedText = '';
+
+    document.getElementById('record-btn').addEventListener('click', function () {
+        // Toggle recording state
+        isRecording = !isRecording;
+
+        // Show/hide recording indicator
+        var indicator = document.getElementById('recording-indicator');
+        indicator.style.display = isRecording ? 'block' : 'none';
+
+        // Change button color
+        var recordButton = document.getElementById('record-btn');
+        recordButton.classList.toggle('recording', isRecording);
+
+        // Disable/enable text input
+        var textInput = document.getElementById('text-input');
+        textInput.disabled = isRecording;
+
+        // Start/stop recording
+        if (isRecording) {
+            // Start recording
+            console.log('Recording started');
+            // You can add recording logic here
+        } else {
+            // Stop recording
+            console.log('Recording stopped');
+            // You can add stop recording logic here
+
+            // Place recorded text in text input area
+            textInput.value = recordedText;
+        }
+    });
+
+    // Function to handle recording
+    function startRecording() {
+        const recognition = new webkitSpeechRecognition(); // Create a new SpeechRecognition object
+        recognition.lang = 'en-US'; // Set the language for recognition
+        recognition.onresult = function(event) {
+            recordedText = event.results[0][0].transcript; // Get the recorded text
+        };
+        recognition.start(); // Start recording
+    }
+
+    // Event listener for the record button
+    document.getElementById('record-btn').addEventListener('click', startRecording);
+</script>
+</body>
+</html>

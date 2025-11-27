@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign To Text</title>
+    <link rel="icon" type="image/x-icon" href="/static/logo2.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"&gt;>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-dxoe7vYjlhLOO1HthDgEet3x1Jc4pHkr+Esivj3kDkNTIh2ZBUw0xj/ntjW2pV6LsZpVCpHn/H//GpJr+jDbwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-dxoe7vYjlhLOO1HthDgEet3x1Jc4pHkr+Esivj3kDkNTIh2ZBUw0xj/ntjW2pV6LsZpVCpHn/H//GpJr+jDbwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f2f2f2;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        #logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        #logo {
+            width: 50px;
+            margin-right: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        label {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        #text-input {
+            width: 99%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            margin: 0 10px;
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        #gif-container {
+            margin-top: 20px;
+            text-align: center;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .gif-frame {
+            margin-bottom: 10px;
+        }
+
+        #video-frame {
+            width: 100%;
+            height: auto;
+            display: none; /* Initially hidden */
+        }
+        /* Add this to your existing CSS if you need styling for the clear button */
+#clear-text-btn {
+    border: none;
+    background: none;
+    cursor: pointer;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ccc;
+}
+
+#clear-text-btn:hover {
+    color: #999;
+}
+/* Modal styles */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 1; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgb(0,0,0); /* Fallback color */
+            background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto; /* 15% from the top and centered */
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%; /* Could be more or less, depending on screen size */
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        #info-btn {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            background-color: #110;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+            margin-right: 1px;
+        }
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Logo and title -->
+    <div id="logo-container">
+        <a href="/" class="link"> <img src="/static/logo1.jpg" alt="Logo" id="logo"></a>
+        <h1>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sign To Text</h1>
+    </div>
+    <!-- Start and stop buttons for recording -->
+    <div class="btn-container">
+
+        <button class="btn" id="start-btn">Start</button>
+        <button class="btn" id="stop-btn">Stop</button>
+         &nbsp;
+        &nbsp;
+        <button id="info-btn"><i class="fas fa-info-circle"></i></button>
+
+
+    </div>
+    <!-- Input field for entering text -->
+    <form method="POST">
+        <div class="input-container">
+            <input type="text" id="text-input" name="text-input" placeholder="Recognized Text" >
+            <button type="button" id="clear-text-btn"><i class="fas fa-times"></i></button>
+        </div>
+    </form>
+</div>
+<!-- Container for displaying video frames -->
+<div id="gif-container">
+    <div class="gif-frame">
+        <!-- Placeholder text and video element -->
+        <p id="video-placeholder">Start the Video !!</p>
+        <img id="video-feed" src="{{ url_for('video_feed') }}"  style="max-width: 100%; height: auto;">
+    </div>
+</div>
+<!-- The Modal -->
+<div id="myModal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <img id="modal-image" src="/static/alpha.png" alt="Modal Image" style="max-width: 100%; height: auto;">
+  </div>
+</div>
+
+<
+
+<!-- JavaScript code for recording and processing video -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+    $(document).ready(function(){
+        $("#start-btn").click(function(){
+            $("#video-placeholder").hide();
+            $("#video-frame").show();
+            $("#video-feed").attr("src", "/video_feed");
+            startFetchingText();
+        });
+
+        $("#stop-btn").click(function(){
+            $("#video-placeholder").show();
+            $("#video-frame").hide();
+            $("#video-feed").removeAttr("src");
+            stopFetchingText();
+        });
+
+        // Clear text when the clear button is clicked
+        $("#clear-text-btn").click(function() {
+            $("#text-input").val(""); // Clear the text input value
+            clearAccumulatedText(); // Send request to clear accumulated text on the server
+        });
+
+        // Info button to show the modal with image
+        $("#info-btn").click(function() {
+            $("#myModal").show();
+        });
+
+        // Close the modal when the 'x' is clicked
+        $(".close").click(function() {
+            $("#myModal").hide();
+        });
+
+        // Close the modal when clicking outside of the modal content
+        $(window).click(function(event) {
+            if (event.target.id === "myModal") {
+                $("#myModal").hide();
+            }
+        });
+    });
+
+    var textInterval;
+
+    function startFetchingText() {
+        textInterval = setInterval(fetchText, 1000);
+    }
+
+    function stopFetchingText() {
+        clearInterval(textInterval);
+    }
+
+    function fetchText() {
+        $.getJSON("/video_text", function(data) {
+            $("#text-input").val(data.text);
+        });
+    }
+
+    function clearAccumulatedText() {
+        $.post("/video_text", {}, function(data) {
+            if (data.status === "cleared") {
+                console.log("Accumulated text cleared on the server.");
+            }
+        });
+    }
+</script>
+
+
+</body>
+</html>
+
+
+
